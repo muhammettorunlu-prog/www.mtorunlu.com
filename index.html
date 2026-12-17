@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ساعة الشمس | ٦ عند الشروق · ١٢ عند الزوال · ٦ عند الغروب · ١٢ عند منتصف الليل</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Amiri:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --gold:#f5b942; --gold2:#ff8f3c; --night:#1b2447; --night2:#0d1330;
+    --ink:#232a3d; --muted:#6b7386; --line:#e7e2d5; --card:#fffdf7;
+    --sky1:#1d4e89; --radius:22px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:'Cairo',Tahoma,Arial,sans-serif;color:var(--ink);
+    background:linear-gradient(180deg,#fdf6e3 0%,#fbf3df 300px,#f7f1e2 100%);min-height:100vh}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 18px 60px}
+
+  header{text-align:center;padding:38px 10px 8px}
+  .badge{display:inline-block;background:#fff;border:1px solid var(--line);color:#9a6a12;
+    font-weight:700;font-size:13px;padding:6px 16px;border-radius:999px;box-shadow:0 2px 10px rgba(180,130,30,.08)}
+  h1{font-size:clamp(34px,6vw,58px);font-weight:900;line-height:1.15;margin:14px 0 6px;
+     background:linear-gradient(90deg,#b26a00,#f5b942 45%,#e07a1f);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .verse{font-family:'Amiri',serif;font-size:clamp(17px,2.6vw,22px);color:#5c5340;margin:4px 0 10px}
+  header p.sub{max-width:760px;margin:0 auto;color:var(--muted);font-size:clamp(15px,2vw,18px);line-height:1.9}
+  .markers{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:20px auto 4px}
+  .marker{background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 16px;font-weight:800;font-size:15px;
+    display:flex;align-items:center;gap:8px;box-shadow:0 3px 12px rgba(120,90,20,.06)}
+  .marker .dot{width:12px;height:12px;border-radius:50%}
+  .marker small{display:block;font-weight:600;color:var(--muted);font-size:11.5px}
+
+  .controls{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center;margin:22px 0 6px}
+  select{font-family:inherit;font-size:16px;font-weight:700;padding:11px 16px;border-radius:14px;
+    border:1.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;min-width:210px}
+  .btn{font-family:inherit;font-size:15.5px;font-weight:800;padding:11px 20px;border-radius:14px;border:none;cursor:pointer;
+    background:linear-gradient(135deg,var(--gold),var(--gold2));color:#fff;box-shadow:0 6px 16px rgba(240,150,40,.35);transition:.2s}
+  .btn:hover{transform:translateY(-1px)}
+  .btn.secondary{background:#fff;color:#9a6a12;border:1.5px solid var(--line);box-shadow:none}
+  .seg{display:flex;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:4px;gap:4px}
+  .seg button{font-family:inherit;font-size:14px;font-weight:800;border:none;background:transparent;color:var(--muted);
+    padding:8px 16px;border-radius:11px;cursor:pointer;transition:.2s}
+  .seg button.active{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#fff}
+  .loc-note{font-size:13px;color:var(--muted);text-align:center;min-height:20px}
+
+  .grid{display:grid;grid-template-columns:1.05fr .95fr;gap:20px;margin-top:16px}
+  @media(max-width:900px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;
+    box-shadow:0 10px 30px rgba(110,80,20,.08)}
+  .card h2{font-size:20px;font-weight:900;margin-bottom:4px;display:flex;align-items:center;gap:9px}
+  .card h2 .ic{font-size:22px}
+  .hint{color:var(--muted);font-size:13.5px;line-height:1.8;margin-bottom:10px}
+
+  .dial-wrap{display:flex;flex-direction:column;align-items:center}
+  svg#dial{width:min(520px,100%);height:auto;display:block}
+  .digital{text-align:center;margin-top:6px}
+  .digital .now{font-size:clamp(30px,5vw,42px);font-weight:900;letter-spacing:1px;direction:ltr;display:inline-block}
+  .digital .solar{font-size:16px;font-weight:800;color:#b26a00;margin-top:2px}
+  .digital .phase{font-size:14.5px;color:var(--muted);font-weight:700}
+  .progress{height:12px;border-radius:999px;background:#efe7d3;overflow:hidden;margin-top:14px;position:relative}
+  .progress > div{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,var(--gold2),var(--gold));transition:width .6s linear}
+  .progress-labels{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);font-weight:700;margin-top:6px}
+
+  #skySvg{width:100%;height:auto;display:block;border-radius:16px}
+  .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
+  @media(min-width:640px){.stats{grid-template-columns:repeat(3,1fr)}}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;text-align:center}
+  .stat .lab{font-size:12.5px;color:var(--muted);font-weight:700}
+  .stat .val{font-size:19px;font-weight:900;margin-top:2px;direction:ltr}
+  .stat .val.ar{direction:rtl;font-size:16px}
+  .stat .sub{font-size:11.5px;color:var(--muted);font-weight:600}
+  .stat.highlight{background:linear-gradient(135deg,#fff4d9,#ffe9bd);border-color:#f0d48a}
+  .next-event{margin-top:14px;background:linear-gradient(135deg,var(--night),#2a3766);color:#ffe9bd;border-radius:16px;
+    padding:16px 20px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+  .next-event .t{font-size:17px;font-weight:800;color:#fff}
+  .next-event .cd{font-size:22px;font-weight:900;direction:ltr}
+
+  .explain{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:20px}
+  .explain .card{text-align:center}
+  .explain .big{font-size:34px;font-weight:900;margin:6px 0}
+  .explain p{color:var(--muted);font-size:14.5px;line-height:1.9}
+  .how{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:24px 26px;margin-top:20px;
+    box-shadow:0 10px 30px rgba(110,80,20,.08)}
+  .how h2{font-size:21px;font-weight:900;margin-bottom:10px}
+  .how ul{padding-right:22px;color:#4c5468;line-height:2.15;font-size:15.5px}
+  .how b{color:#9a6a12}
+  footer{text-align:center;color:var(--muted);font-size:13.5px;margin-top:34px;line-height:2}
+  .hands-legend{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+  @media(max-width:560px){.hands-legend{grid-template-columns:1fr}}
+  .hands-legend .hl{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:13px;font-weight:700;color:#4c5468;line-height:1.8}
+  .hands-legend .hl b{display:block;font-size:14.5px}
+  .hl .sw{display:inline-block;width:26px;height:7px;border-radius:99px;vertical-align:middle;margin-left:7px}
+  .cloud{animation:drift 26s ease-in-out infinite alternate}
+  .cloud.c2{animation-duration:38s}
+  @keyframes drift{from{transform:translateX(-14px)}to{transform:translateX(16px)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <span class="badge">☀️ ساعة شمسية حقيقية تعمل طوال أيام السنة</span>
+    <h1>ساعة الشمس</h1>
+    <p class="verse">﴿وَهُوَ الَّذِي جَعَلَ اللَّيْلَ وَالنَّهَارَ خِلْفَةً﴾</p>
+    <p class="sub">ساعةٌ تناظرية تقليدية بعقارب الساعات والدقائق والثواني، لكنها لا تقيس الوقت بثواني
+      العقارب المعتادة، بل بحركة الشمس نفسها: عند <b>الشروق</b> تُظهر عقاربُها ٦:٠٠:٠٠ صباحًا،
+      وفي <b>منتصف النهار</b> تُظهر ١٢:٠٠:٠٠ ظهرًا، وعند <b>الغروب</b> تُظهر ٦:٠٠:٠٠ مساءً،
+      وفي <b>منتصف الليل</b> تُظهر ١٢:٠٠:٠٠ ليلًا — في كل يومٍ من أيام السنة، لأن مواعيد الشروق والغروب
+      الفعلية في مدينتك هي التي تحرّك العقارب. وتحمل حلقتُها الخارجية خرزةَ شمسٍ نهارًا وخرزةَ قمرٍ ليلًا
+      تسير من الشروق إلى الغروب عبر الزوال.</p>
+
+    <div class="markers">
+      <div class="marker"><span class="dot" style="background:#ff8f3c"></span><span>٦ صباحًا<small>لحظة شروق الشمس</small></span></div>
+      <div class="marker"><span class="dot" style="background:#f5b942"></span><span>١٢ ظهرًا<small>منتصف النهار · الشمس في كبد السماء</small></span></div>
+      <div class="marker"><span class="dot" style="background:#e05c2a"></span><span>٦ مساءً<small>لحظة غروب الشمس</small></span></div>
+      <div class="marker"><span class="dot" style="background:#3b4a8a"></span><span>١٢ ليلًا<small>منتصف الليل</small></span></div>
+    </div>
+  </header>
+
+  <div class="controls">
+    <select id="citySelect" aria-label="اختر المدينة"></select>
+    <button class="btn secondary" id="geoBtn" type="button">📍 حدّد موقعي تلقائيًا</button>
+    <div class="seg" role="group" aria-label="وضع الساعة">
+      <button id="modeReal" class="active" type="button">حسب الشروق والغروب الحقيقي</button>
+      <button id="modeIdeal" type="button">الثابت ٦ – ٦ طوال السنة</button>
+    </div>
+  </div>
+  <p class="loc-note" id="locNote"></p>
+
+  <div class="grid">
+    <!-- Dial -->
+    <section class="card">
+      <h2><span class="ic">🕰️</span> قرص الساعة الشمسية</h2>
+      <p class="hint">وجهُ الساعة تقليديٌّ بأرقامه من ١٢ إلى ١١ وعقاربه الثلاثة، لكنه يعرض <b>التوقيت الشمسي</b>:
+      عند الشروق تقف العقارب على ٦:٠٠:٠٠، وعند الزوال على ١٢:٠٠:٠٠، وعند الغروب على ٦:٠٠:٠٠ مساءً،
+      وعند منتصف الليل على ١٢:٠٠:٠٠ ليلًا. أما الحلقة الخارجية فهي خريطة السماء: ذهبيةٌ في أعلاها للنهار
+      من الشروق (يسارًا) إلى الغروب (يمينًا) عبر الزوال (أعلى)، وزرقاء في أسفلها لليل عبر منتصف الليل (أسفلًا)،
+      وتسير عليها خرزةُ الشمس أو القمر الآن.</p>
+      <div class="dial-wrap">
+        <svg id="dial" viewBox="0 0 680 680" role="img" aria-label="قرص الساعة الشمسية"></svg>
+        <div class="digital">
+          <div class="now" id="digitalNow">--:--:--</div>
+          <div class="solar" id="solarNow">—</div>
+          <div class="phase" id="phaseNow">—</div>
+        </div>
+        <div class="hands-legend">
+          <div class="hl"><b><span class="sw" style="background:#232a3d;height:10px"></span>عقرب الساعات</b>العريض القصير — عند الشروق يشير إلى ٦، وعند الزوال إلى ١٢، وعند الغروب إلى ٦، وعند منتصف الليل إلى ١٢.</div>
+          <div class="hl"><b><span class="sw" style="background:#8a5200;height:7px"></span>عقرب الدقائق</b>الأطول — يدور دورةً كاملة كلَّ «ساعة شمسية» ممدودةٍ أو مقصورة بحسب طول النهار أو الليل.</div>
+          <div class="hl"><b><span class="sw" style="background:#e05c2a;height:4px"></span>عقرب الثواني</b>الرفيع البرتقالي — يتحرك بسلاسة؛ في صيف النهار الطويل يسير أبطأ من المعتاد، وفي شتاء النهار القصير أسرع.</div>
+        </div>
+        <div style="width:100%">
+          <div class="progress"><div id="progBar"></div></div>
+          <div class="progress-labels"><span id="progStart">الشروق</span><span id="progMid">منتصف النهار</span><span id="progEnd">الغروب</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sky -->
+    <section class="card">
+      <h2><span class="ic">🌅</span> سماء اليوم في <span id="skyCity">مدينتك</span></h2>
+      <p class="hint">الشمس والقمر يتحركان الآن على قوسَي السماء بحسب موقعهما الحقيقي في هذه اللحظة. جرّب تغيير المدينة أو العودة لاحقًا لترى الشمس في مكانٍ مختلف.</p>
+      <svg id="skySvg" viewBox="0 0 800 430" role="img" aria-label="مسار الشمس والقمر في السماء">
+        <defs>
+          <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop id="skyTop" offset="0" stop-color="#2f6fb4"/>
+            <stop id="skyBot" offset="1" stop-color="#bfe3f7"/>
+          </linearGradient>
+          <radialGradient id="sunGlow"><stop offset="0" stop-color="#fff3c4" stop-opacity=".95"/><stop offset=".35" stop-color="#ffd84d" stop-opacity=".55"/><stop offset="1" stop-color="#ffd84d" stop-opacity="0"/></radialGradient>
+          <radialGradient id="moonGlow"><stop offset="0" stop-color="#e8eefc" stop-opacity=".8"/><stop offset="1" stop-color="#e8eefc" stop-opacity="0"/></radialGradient>
+        </defs>
+        <rect x="0" y="0" width="800" height="430" fill="url(#skyGrad)"/>
+        <g id="stars"></g>
+        <path d="M 60 330 A 340 255 0 0 1 740 330" fill="none" stroke="#ffffff" stroke-opacity=".45" stroke-width="2" stroke-dasharray="7 8"/>
+        <path d="M 60 330 A 340 255 0 0 0 740 330" fill="none" stroke="#ffffff" stroke-opacity=".22" stroke-width="2" stroke-dasharray="7 8"/>
+        <g class="cloud" opacity=".85"><ellipse cx="180" cy="105" rx="52" ry="17" fill="#fff"/><ellipse cx="215" cy="95" rx="38" ry="15" fill="#fff"/></g>
+        <g class="cloud c2" opacity=".7"><ellipse cx="610" cy="140" rx="62" ry="18" fill="#fff"/><ellipse cx="650" cy="130" rx="40" ry="15" fill="#fff"/></g>
+        <circle id="moonHalo" r="58" fill="url(#moonGlow)"/>
+        <g id="moonG">
+          <circle id="moonBody" r="25" fill="#eef1f8"/>
+          <circle id="moonShadow" r="22" fill="#000" opacity="0"/>
+        </g>
+        <circle id="sunHalo" r="85" fill="url(#sunGlow)"/>
+        <circle id="sunBody" r="34" fill="#ffd84d" stroke="#ffb300" stroke-width="3"/>
+        <text id="sunLabel" font-family="Cairo" font-size="16" font-weight="800" fill="#7a4b00" text-anchor="middle"></text>
+        <text id="moonLabel" font-family="Cairo" font-size="16" font-weight="800" fill="#dfe6fa" text-anchor="middle"></text>
+        <rect x="0" y="330" width="800" height="100" fill="#5d7a3c"/>
+        <path d="M0 330 L800 330" stroke="#ffe9a8" stroke-width="3" opacity=".8"/>
+        <path d="M0 352 Q 200 340 400 352 T 800 352 L800 430 L0 430 Z" fill="#4c6830"/>
+        <circle cx="120" cy="372" r="7" fill="#7fae57"/><circle cx="680" cy="380" r="8" fill="#7fae57"/><circle cx="420" cy="386" r="6" fill="#7fae57"/>
+        <text x="70" y="318" font-family="Cairo" font-size="17" font-weight="800" fill="#fff" style="paint-order:stroke" stroke="rgba(0,0,0,.25)" stroke-width="3">🌅 الشروق</text>
+        <text x="730" y="318" font-family="Cairo" font-size="17" font-weight="800" fill="#fff" text-anchor="end" style="paint-order:stroke" stroke="rgba(0,0,0,.25)" stroke-width="3">🌇 الغروب</text>
+        <text x="400" y="42" font-family="Cairo" font-size="17" font-weight="800" fill="#fff" text-anchor="middle" style="paint-order:stroke" stroke="rgba(0,0,0,.25)" stroke-width="3">☀️ منتصف النهار</text>
+      </svg>
+
+      <div class="stats">
+        <div class="stat highlight"><div class="lab">🌅 الشروق</div><div class="val" id="stSunrise">--:--</div><div class="sub" id="stSunriseSub">٦ صباحًا على ساعتنا</div></div>
+        <div class="stat highlight"><div class="lab">🌇 الغروب</div><div class="val" id="stSunset">--:--</div><div class="sub">٦ مساءً على ساعتنا</div></div>
+        <div class="stat"><div class="lab">☀️ منتصف النهار (الزوال)</div><div class="val" id="stNoon">--:--</div><div class="sub">١٢ ظهرًا تمامًا</div></div>
+        <div class="stat"><div class="lab">🌙 منتصف الليل</div><div class="val" id="stMidnight">--:--</div><div class="sub">١٢ ليلًا تمامًا</div></div>
+        <div class="stat"><div class="lab">📏 طول النهار</div><div class="val" id="stDayLen">--</div><div class="sub" id="stDayLenSub">٦ ساعات شمسية صباحية + ٦ مسائية</div></div>
+        <div class="stat"><div class="lab">📏 طول الليل</div><div class="val" id="stNightLen">--</div></div>
+        <div class="stat"><div class="lab">🏔️ ارتفاع الشمس الآن</div><div class="val" id="stAlt">--</div></div>
+        <div class="stat"><div class="lab">🧭 اتجاه الشمس الآن</div><div class="val ar" id="stAz">--</div></div>
+        <div class="stat"><div class="lab">🌙 طور القمر اليوم</div><div class="val ar" id="stMoon">--</div><div class="sub" id="stMoonSub"></div></div>
+      </div>
+
+      <div class="next-event">
+        <div><div style="font-size:12.5px;opacity:.85">الحدث الشمسي القادم</div><div class="t" id="nextName">—</div></div>
+        <div class="cd" id="nextCount">--:--:--</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="explain">
+    <div class="card"><div style="font-size:30px">🌅</div><div class="big" style="color:#e07a1f">٦ صباحًا</div><p>أول ما تلمع فيه الشمس فوق الأفق الشرقي الأيسر. مهما تغيّر موعد الشروق الحقيقي بين الصيف والشتاء، تُظهر عقاربُ ساعتنا الثلاثة عند تلك اللحظة ٦:٠٠:٠٠ بالضبط — لا قبلها ولا بعدها — وتقف خرزةُ الشمس على الحلقة الخارجية عند جهة اليسار.</p></div>
+    <div class="card"><div style="font-size:30px">☀️</div><div class="big" style="color:#c98a00">١٢ ظهرًا</div><p>عندما تعلو الشمس إلى أعلى نقطةٍ في قوسها وتكون في كبد السماء تمامًا: هذا هو الزوال، وهو دائمًا في منتصف النهار بين الشروق والغروب، فتُظهر عقاربُ ساعتنا ١٢:٠٠:٠٠ ظهرًا وتصل خرزةُ الشمس إلى أعلى الحلقة طوال السنة.</p></div>
+    <div class="card"><div style="font-size:30px">🌇</div><div class="big" style="color:#d95d26">٦ مساءً</div><p>لحظة ملامسة قرص الشمس للأفق الغربي الأيمن. عندها تكون العقارب قد قطعت ساعات النهار الحقيقية كاملة، فتُظهر ٦:٠٠:٠٠ مساءً حتى لو غابت الشمس فعلًا في الخامسة شتاءً أو في الثامنة صيفًا، وتصل خرزةُ الشمس إلى جهة اليمين.</p></div>
+    <div class="card"><div style="font-size:30px">🌙</div><div class="big" style="color:#3b4a8a">١٢ ليلًا</div><p>في منتصف الليل بين الغروب وشروق اليوم التالي، تُظهر عقاربُ ساعتنا ١٢:٠٠:٠٠ ليلًا وتصل خرزةُ القمر إلى أسفل الحلقة الخارجية. ساعتُنا الليلية إذن متماثلة تمامًا مع النهارية: ٦ ساعاتٍ ليلية من الغروب إلى منتصف الليل، و٦ أخرى حتى الشروق.</p></div>
+  </div>
+
+  <section class="how">
+    <h2>كيف تقرأ هذه الساعة؟ ولماذا تتمدد الساعات وتتقلص؟</h2>
+    <ul>
+      <li><b>في الصيف</b> يطول النهار (قد يصل إلى ١٤–١٥ ساعة حقيقية)، فتتمدد كلُّ ساعةٍ من ساعات النهار الستّ الصباحية والساعات المسائية، وتسير العقارب — وخرزةُ الشمس على الحلقة العلوية — <b>ببطء</b> نسبيًا، بينما يقصر الليل فتتسارع حركتها في الأسفل.</li>
+      <li><b>في الشتاء</b> يحدث العكس: نهارٌ قصير تتسارع فيه حركة العقارب فوق، وليلٌ طويل يبطؤ فيه أسفلًا — ومع ذلك يبقى الشروق دائمًا عند ٦:٠٠:٠٠، والزوال عند ١٢:٠٠:٠٠، والغروب عند ٦:٠٠:٠٠ مساءً، ومنتصف الليل عند ١٢:٠٠:٠٠ ليلًا.</li>
+      <li>يمكنك التبديل إلى وضع <b>«الثابت ٦–٦»</b> لترى الساعة التقليدية المثالية التي تؤشر فيها العقارب الثلاثة كأي ساعةٍ عادية بسرعةٍ ثابتة طوال السنة، كما لو كان الشروق دائمًا في السادسة والغروب دائمًا في السادسة.</li>
+      <li>الأوقات محسوبة فلكيًا لموقعك الحالي (أو للمدينة المختارة) باستخدام معادلات حركة الشمس، وقد تختلف دقائقَ قليلةً عن الرزنامة الرسمية المحلية بسبب تعريف الشروق والغروب (أعلى حافة القرص مع الانكسار الجوي).</li>
+    </ul>
+  </section>
+
+  <footer>
+    ساعة الشمس — ٦ عند الشروق، ١٢ عند الزوال، ٦ عند الغروب، ١٢ عند منتصف الليل، في كل أيام السنة ☀️🌙<br>
+    تُحدَّث كل ثانية بحسب موقعك وتاريخ اليوم.
+  </footer>
+</div>
+
+<script>
+"use strict";
+/* ============ المدن ============ */
+const CITIES = [
+  ["مكة المكرمة",21.3891,39.8579,"Asia/Riyadh"],
+  ["الرياض",24.7136,46.6753,"Asia/Riyadh"],
+  ["جدة",21.5433,39.1728,"Asia/Riyadh"],
+  ["القاهرة",30.0444,31.2357,"Africa/Cairo"],
+  ["الإسكندرية",31.2001,29.9187,"Africa/Cairo"],
+  ["دبي",25.2048,55.2708,"Asia/Dubai"],
+  ["أبوظبي",24.4539,54.3773,"Asia/Dubai"],
+  ["الدوحة",25.2854,51.5310,"Asia/Qatar"],
+  ["الكويت",29.3759,47.9774,"Asia/Kuwait"],
+  ["مسقط",23.5880,58.3829,"Asia/Muscat"],
+  ["المنامة",26.2285,50.5860,"Asia/Bahrain"],
+  ["بغداد",33.3152,44.3661,"Asia/Baghdad"],
+  ["دمشق",33.5138,36.2765,"Asia/Damascus"],
+  ["بيروت",33.8938,35.5016,"Asia/Beirut"],
+  ["عمّان",31.9539,35.9100,"Asia/Amman"],
+  ["القدس",31.7683,35.2137,"Asia/Jerusalem"],
+  ["الخرطوم",15.5007,32.5599,"Africa/Khartoum"],
+  ["صنعاء",15.3694,44.1910,"Asia/Aden"],
+  ["طرابلس (ليبيا)",32.8872,13.1913,"Africa/Tripoli"],
+  ["الجزائر العاصمة",36.7372,3.0865,"Africa/Algiers"],
+  ["تونس",36.8065,10.1815,"Africa/Tunis"],
+  ["الرباط",34.0209,-6.8416,"Africa/Casablanca"],
+  ["إسطنبول",41.0082,28.9784,"Europe/Istanbul"],
+];
+const $ = id => document.getElementById(id);
+const sel = $("citySelect");
+CITIES.forEach((c,i)=>{ const o=document.createElement("option"); o.value=i; o.textContent=c[0]; sel.appendChild(o); });
+sel.selectedIndex = 0;
+
+let loc = {name:CITIES[0][0], lat:CITIES[0][1], lng:CITIES[0][2], tz:CITIES[0][3]};
+let modeReal = true;
+
+sel.addEventListener("change", ()=>{
+  const c = CITIES[+sel.value];
+  loc = {name:c[0], lat:c[1], lng:c[2], tz:c[3]};
+  $("skyCity").textContent = c[0];
+  $("locNote").textContent = "📍 الموقع الحالي للساعة: " + c[0];
+  refreshStatic();
+});
+$("geoBtn").addEventListener("click", ()=>{
+  $("locNote").textContent = "⏳ جارٍ تحديد موقعك…";
+  if(!navigator.geolocation){ $("locNote").textContent="⚠️ المتصفح لا يدعم تحديد الموقع."; return; }
+  navigator.geolocation.getCurrentPosition(p=>{
+    loc = {name:"موقعي الحالي", lat:p.coords.latitude, lng:p.coords.longitude, tz:Intl.DateTimeFormat().resolvedOptions().timeZone};
+    sel.selectedIndex = -1;
+    $("skyCity").textContent = "موقعك الحالي";
+    $("locNote").textContent = "📍 تم تحديد موقعك: خط عرض " + loc.lat.toFixed(2) + "، خط طول " + loc.lng.toFixed(2);
+    buildDial(); refreshStatic();
+  }, ()=>{ $("locNote").textContent="⚠️ تعذّر تحديد الموقع. اختر مدينة من القائمة."; }, {timeout:10000});
+});
+
+/* ============ حسابات الشمس (خوارزمية الميل الشمسي المنخفضة الدقة) ============ */
+const RAD = Math.PI/180, DEG = 180/Math.PI;
+const norm360 = x => ((x%360)+360)%360;
+const norm24  = x => ((x%24)+24)%24;
+
+function solarEventsUTC(y, m, d, lat, lng){
+  const jan1 = Date.UTC(y,0,1);
+  const dayN = Math.floor((Date.UTC(y,m-1,d)-jan1)/86400000) + 1;
+  const lngHour = lng/15;
+  function calcTime(isSunrise){
+    const t = dayN + ((isSunrise?6:18) - lngHour)/24;
+    const M = (0.9856*t) - 3.289;
+    let L = M + (1.916*Math.sin(M*RAD)) + (0.020*Math.sin(2*M*RAD)) + 282.634;
+    L = norm360(L);
+    let RA = Math.atan(0.91764*Math.tan(L*RAD))*DEG;
+    RA = norm360(RA + (Math.floor(L/90)*90) - (Math.floor(RA/90)*90));
+    RA /= 15;
+    const sinDec = 0.39782*Math.sin(L*RAD), cosDec = Math.cos(Math.asin(sinDec));
+    const cosH = (Math.cos(90.833*RAD) - sinDec*Math.sin(lat*RAD)) / (cosDec*Math.cos(lat*RAD));
+    if(cosH > 1 || cosH < -1) return null; // يوم قطبي
+    let H;
+    if(isSunrise) H = 360 - Math.acos(cosH)*DEG; else H = Math.acos(cosH)*DEG;
+    H /= 15;
+    const T = H + RA - (0.06571*t) - 6.622;
+    const UT = norm24(T - lngHour);
+    return new Date(Date.UTC(y,m-1,d) + UT*3600000);
+  }
+  return { sunrise: calcTime(true), sunset: calcTime(false) };
+}
+
+/* التاريخ المحلي (في منطقة الموقع الزمنية) كـ [y,m,d] */
+function localYMD(date, tz){
+  const parts = new Intl.DateTimeFormat("en-CA",{timeZone:tz,year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(date);
+  const o={}; parts.forEach(p=>o[p.type]=p.value);
+  return [+o.year, +o.month, +o.day];
+}
+function shiftYMD(y,m,d,delta){
+  const t = new Date(Date.UTC(y,m-1,d+delta));
+  return [t.getUTCFullYear(), t.getUTCMonth()+1, t.getUTCDate()];
+}
+function eventsFor(date, lat, lng, tz){
+  const [y,m,d] = localYMD(date, tz);
+  const ev = new Map();
+  [-1,0,1].forEach(off=>{
+    const [yy,mm,dd] = shiftYMD(y,m,d,off);
+    const e = solarEventsUTC(yy,mm,dd,lat,lng);
+    e.noon = new Date((e.sunrise.getTime()+e.sunset.getTime())/2);
+    ev.set(off, e);
+  });
+  // منتصف الليل الحقيقي: منتصف الفترة بين غروب اليوم وشروق الغد (أو غروب الأمس وشروق اليوم)
+  return ev;
+}
+
+/* حالة الشمس والقمر الآن */
+function computeState(now){
+  const ev = eventsFor(now, loc.lat, loc.lng, loc.tz);
+  const today = ev.get(0), yday = ev.get(-1), tom = ev.get(1);
+  let isDay, frac, solarHour, nightStart, nightEnd, dayStart, dayEnd;
+  if(now >= today.sunrise && now <= today.sunset){
+    isDay = true; dayStart = today.sunrise; dayEnd = today.sunset;
+    frac = (now-dayStart)/(dayEnd-dayStart);
+    solarHour = 6 + frac*12;                       // ٦ صباحًا … ١٢ ظهرًا … ٦ مساءً
+    nightStart = today.sunset; nightEnd = tom.sunrise;
+  } else if(now < today.sunrise){
+    isDay = false; nightStart = yday.sunset; nightEnd = today.sunrise;
+    frac = (now-nightStart)/(nightEnd-nightStart);
+    solarHour = (18 + frac*12) % 24;               // ٦ مساءً … ١٢ ليلًا … ٦ صباحًا
+    dayStart = today.sunrise; dayEnd = today.sunset;
+  } else {
+    isDay = false; nightStart = today.sunset; nightEnd = tom.sunrise;
+    frac = (now-nightStart)/(nightEnd-nightStart);
+    solarHour = (18 + frac*12) % 24;
+    dayStart = today.sunrise; dayEnd = today.sunset;
+  }
+  const solarMidnight = new Date((nightStart.getTime()+nightEnd.getTime())/2);
+  const upcomingNoon = now < today.noon ? today.noon : tom.noon || new Date((tom.sunrise.getTime()+tom.sunset.getTime())/2);
+  return {ev, today, yday, tom, isDay, frac, solarHour, nightStart, nightEnd, dayStart, dayEnd, solarMidnight, upcomingNoon};
+}
+
+/* زاوية العقرب: ٠° = الأعلى (١٢ ظهرًا)، وتزيد مع عقارب الساعة: يسار −٩٠ (٦ شروق)، يمين +٩٠ (٦ غروب)، أسفل ١٨٠ (١٢ ليل) */
+function handAngle(st, now){
+  if(!modeReal){
+    const t = (now.getTime()/1000/3600) % 24; // ساعة UTC تقريبية للوضع المثالي نستخدم الزمن المحلي للموقع
+    const parts = new Intl.DateTimeFormat("en-GB",{timeZone:loc.tz,hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).formatToParts(now);
+    const o={}; parts.forEach(p=>o[p.type]=p.value);
+    const localH = (+o.hour%24) + (+o.minute)/60 + (+o.second)/3600;
+    return -90 + (((localH-6)%24+24)%24)/24*360;
+  }
+  if(st.isDay) return -90 + st.frac*180;
+  return 90 + st.frac*180;
+}
+
+/* موضع الشمس الفلكي الآن (ارتفاع وسمت) */
+function sunPosition(now, lat, lng){
+  const start = Date.UTC(now.getUTCFullYear(),0,0);
+  const gamma = ((now.getTime()-start)/86400000) - 1;
+  const eqtime = 229.18*(0.000075 + 0.001868*Math.cos(gamma) - 0.032077*Math.sin(gamma) - 0.014615*Math.cos(2*gamma) - 0.040849*Math.sin(2*gamma));
+  const decl = 0.006918 - 0.399912*Math.cos(gamma) + 0.070257*Math.sin(gamma) - 0.006758*Math.cos(2*gamma) + 0.000907*Math.sin(2*gamma) - 0.002697*Math.cos(3*gamma) + 0.00148*Math.sin(3*gamma);
+  const minutesUTC = now.getUTCHours()*60 + now.getUTCMinutes() + now.getUTCSeconds()/60;
+  let tst = (minutesUTC + eqtime + 4*lng) % 1440; if(tst<0) tst+=1440; // دقائق الزمن الشمسي الحقيقي
+  const ha = (tst/4 - 180) * RAD;
+  const latR = lat*RAD;
+  const cosZen = Math.sin(latR)*Math.sin(decl) + Math.cos(latR)*Math.cos(decl)*Math.cos(ha);
+  const zenith = Math.acos(Math.max(-1,Math.min(1,cosZen)));
+  const altitude = 90 - zenith*DEG;
+  let az = Math.atan2(Math.sin(ha), Math.cos(ha)*Math.sin(latR) - Math.tan(decl)*Math.cos(latR))*DEG + 180;
+  az = norm360(az);
+  return {altitude, azimuth:az};
+}
+function azimuthName(az){
+  const dirs = ["الشمال","الشمال الشرقي","الشرق","الجنوب الشرقي","الجنوب","الجنوب الغربي","الغرب","الشمال الغربي"];
+  return dirs[Math.round(az/45)%8];
+}
+function moonPhase(now){
+  const synodic = 29.530588853;
+  const ref = Date.UTC(2000,0,6,18,14);
+  const age = (((now.getTime()-ref)/86400000) % synodic + synodic) % synodic;
+  const illum = (1 - Math.cos(2*Math.PI*age/synodic))/2;
+  let name;
+  if(age < 1.8 || age > synodic-1.8) name = "هلال جديد 🌑";
+  else if(age < 5.5) name = "هلال 🌱";
+  else if(age < 9.2) name = "تربيع أول 🌓";
+  else if(age < 12.9) name = "أحدب متزايد 🌔";
+  else if(age < 16.6) name = "بدر كامل 🌕";
+  else if(age < 20.3) name = "أحدب متناقص 🌖";
+  else if(age < 24) name = "تربيع ثانٍ 🌗";
+  else name = "هلال متناقص 🌘";
+  return {age, illum, name};
+}
+
+/* ============ تنسيق الأوقات ============ */
+const fmtT = d => new Intl.DateTimeFormat("ar-u-nu-latn",{timeZone:loc.tz,hour:"2-digit",minute:"2-digit",hour12:true}).format(d);
+const fmtClock = d => new Intl.DateTimeFormat("ar-u-nu-latn",{timeZone:loc.tz,hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true}).format(d);
+function fmtDur(ms){
+  const s = Math.round(Math.abs(ms)/1000);
+  const h = Math.floor(s/3600), m = Math.floor((s%3600)/60), sec = s%60;
+  const p = n => String(n).padStart(2,"0");
+  return h>0 ? `${h} س ${p(m)} د` : `${m} س ${p(sec)} ث`;
+}
+function fmtCountdown(ms){
+  const s = Math.max(0,Math.round(ms/1000));
+  const h = Math.floor(s/3600), m = Math.floor((s%3600)/60), sec = s%60;
+  const p = n => String(n).padStart(2,"0");
+  return `${p(h)}:${p(m)}:${p(sec)}`;
+}
+
+/* ============ رسم قرص الساعة ============ */
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, parent){
+  const e = document.createElementNS(NS, tag);
+  for(const k in attrs) e.setAttribute(k, attrs[k]);
+  if(parent) parent.appendChild(e);
+  return e;
+}
+let hourHandG, minuteHandG, secondHandG, beadCircle, beadIcon, beadHalo, trailPath;
+function buildDial(){
+  const svg = $("dial"); svg.innerHTML = "";
+  const cx=340, cy=340, R=248;
+  const defs = el("defs",{},svg);
+  const faceGrad = el("radialGradient",{id:"faceGrad",cx:.5,cy:.38,r:.75},defs);
+  el("stop",{offset:0,"stop-color":"#fffdf4"},faceGrad);
+  el("stop",{offset:.75,"stop-color":"#fbf0d3"},faceGrad);
+  el("stop",{offset:1,"stop-color":"#f3e2b8"},faceGrad);
+  const goldArc = el("linearGradient",{id:"arcDay",x1:0,y1:0,x2:1,y2:0},defs);
+  el("stop",{offset:0,"stop-color":"#ff8f3c"},goldArc);
+  el("stop",{offset:.5,"stop-color":"#f5b942"},goldArc);
+  el("stop",{offset:1,"stop-color":"#e05c2a"},goldArc);
+  const rimGrad = el("linearGradient",{id:"rimGrad",x1:0,y1:0,x2:1,y2:1},defs);
+  el("stop",{offset:0,"stop-color":"#8a6a24"},rimGrad);
+  el("stop",{offset:.5,"stop-color":"#e8c877"},rimGrad);
+  el("stop",{offset:1,"stop-color":"#8a6a24"},rimGrad);
+
+  // الإطار الخارجي المعدني التقليدي
+  el("circle",{cx,cy,r:R+16,fill:"url(#rimGrad)"},svg);
+  el("circle",{cx,cy,r:R+9,fill:"#fffaf0"},svg);
+  // حلقة الشمس الخارجية: النهار في الأعلى (يسار←أعلى←يمين) والليل في الأسفل
+  el("path",{d:`M ${cx-R} ${cy} A ${R} ${R} 0 0 1 ${cx+R} ${cy}`, fill:"none", stroke:"url(#arcDay)","stroke-width":13,"stroke-linecap":"round"},svg);
+  el("path",{d:`M ${cx+R} ${cy} A ${R} ${R} 0 0 1 ${cx-R} ${cy}`, fill:"none", stroke:"#46548f","stroke-width":13,"stroke-linecap":"round"},svg);
+  // أثر مسار الشمس/القمر المقطوع حتى اللحظة الراهنة
+  trailPath = el("path",{d:"", fill:"none", stroke:"#ffffff","stroke-width":5,"stroke-linecap":"round",opacity:.85},svg);
+
+  // وجه الساعة التقليدي
+  el("circle",{cx,cy,r:216,fill:"url(#faceGrad)",stroke:"#d9bd7f","stroke-width":3},svg);
+  el("circle",{cx,cy,r:203,fill:"none",stroke:"rgba(160,120,40,.35)","stroke-width":1.5},svg);
+
+  const pt = (angDeg,r)=>{ const a=angDeg*RAD; return {x:cx+r*Math.sin(a), y:cy-r*Math.cos(a)}; };
+  // علامات الدقائق الستون
+  for(let i=0;i<60;i++){
+    const major = i%5===0;
+    const p1 = pt(i*6, major?182:193), p2 = pt(i*6, 201);
+    el("line",{x1:p1.x,y1:p1.y,x2:p2.x,y2:p2.y,stroke:major?"#7a5210":"#b49b5e","stroke-width":major?4.5:1.8,"stroke-linecap":"round"},svg);
+  }
+  // الأرقام التقليدية ١٢ ١ ٢ … ١١
+  const numerals = ["١٢","١","٢","٣","٤","٥","٦","٧","٨","٩","١٠","١١"];
+  for(let i=0;i<12;i++){
+    const p = pt(i*30, 148);
+    const t = el("text",{x:p.x,y:p.y+13,"text-anchor":"middle","font-size":i===0||i===6?37:33,"font-weight":900,
+      fill:(i===0||i===6)?"#8a5200":"#2b3350","font-family":"Cairo"},svg);
+    t.textContent = numerals[i];
+  }
+  // نقاط ذهبية عند الساعات الأربع المحورية على الوجه
+  [0,90,180,270].forEach(a=>{
+    const p = pt(a,178);
+    el("circle",{cx:p.x,cy:p.y,r:4.5,fill:"#c98a00"},svg);
+  });
+
+  // اسم الساعة والمدينة داخل الوجه (تقليد الساعات الكلاسيكية)
+  const brand = el("text",{x:cx,y:cy+72,"text-anchor":"middle","font-size":19,"font-weight":900,fill:"#9a6a12","font-family":"Cairo"},svg);
+  brand.textContent = "ساعة الشمس";
+  const sub = el("text",{x:cx,y:cy+97,"text-anchor":"middle","font-size":13.5,"font-weight":700,fill:"#8b93a8","font-family":"Cairo"},svg);
+  sub.textContent = loc.name; sub.id = "dialSub";
+  const modeTxt = el("text",{x:cx,y:cy-74,"text-anchor":"middle","font-size":12.5,"font-weight":700,fill:"#a08c5a","font-family":"Cairo"},svg);
+  modeTxt.textContent = "بتوقيت الشمس ☀"; modeTxt.id = "dialModeTxt";
+
+  // عقرب الساعات: عريض وقصير
+  hourHandG = el("g",{transform:`rotate(0 ${cx} ${cy})`},svg);
+  el("path",{d:`M ${cx} ${cy+30} L ${cx-11} ${cy+8} L ${cx-6} ${cy-112} L ${cx} ${cy-128} L ${cx+6} ${cy-112} L ${cx+11} ${cy+8} Z`,
+    fill:"#232a3d",stroke:"#0d1226","stroke-width":1.5},hourHandG);
+  // عقرب الدقائق: أرفع وأطول
+  minuteHandG = el("g",{transform:`rotate(0 ${cx} ${cy})`},svg);
+  el("path",{d:`M ${cx} ${cy+36} L ${cx-7} ${cy+6} L ${cx-3.5} ${cy-160} L ${cx} ${cy-176} L ${cx+3.5} ${cy-160} L ${cx+7} ${cy+6} Z`,
+    fill:"#8a5200",stroke:"#6d3f00","stroke-width":1.2},minuteHandG);
+  // عقرب الثواني: رفيع برتقالي مع ثقل مقابل
+  secondHandG = el("g",{transform:`rotate(0 ${cx} ${cy})`},svg);
+  el("line",{x1:cx,y1:cy+46,x2:cx,y2:cy-188,stroke:"#e05c2a","stroke-width":3,"stroke-linecap":"round"},secondHandG);
+  el("circle",{cx:cx,cy:cy+38,r:9,fill:"#e05c2a"},secondHandG);
+  el("circle",{cx:cx,cy:cy+38,r:3.5,fill:"#fff3cf"},secondHandG);
+  // محور مركزي
+  el("circle",{cx,cy,r:13,fill:"#232a3d",stroke:"#f5b942","stroke-width":3.5},svg);
+  el("circle",{cx,cy,r:4.5,fill:"#f5b942"},svg);
+
+  // خرزة الشمس/القمر على الحلقة الخارجية
+  beadHalo = el("circle",{r:34,fill:"#ffd84d",opacity:.35},svg);
+  beadCircle = el("circle",{r:20,fill:"#ffd84d",stroke:"#b26a00","stroke-width":3},svg);
+  beadIcon = el("text",{"text-anchor":"middle","font-size":20,"font-weight":900,fill:"#7a4b00","font-family":"Cairo"},svg);
+  beadIcon.textContent = "☀";
+
+  // التسميات الشمسية الأربع خارج القرص
+  const cardinals = [
+    {x:cx, y:cy-R-34, lines:["١٢ ظهرًا","الزوال"], c:"#b26a00"},
+    {x:cx+R+42, y:cy, lines:["٦ مساءً","الغروب"], c:"#d95d26"},
+    {x:cx, y:cy+R+46, lines:["١٢ ليلًا","منتصف الليل"], cc:"#46548f", c:"#46548f"},
+    {x:cx-R-42, y:cy, lines:["٦ صباحًا","الشروق"], c:"#e07a1f"},
+  ];
+  cardinals.forEach(cd=>{
+    const t = el("text",{x:cd.x,y:cd.y,"text-anchor":"middle","font-family":"Cairo"},svg);
+    const l1 = el("tspan",{x:cd.x,dy:cd.y<cy?-6:0,"font-size":21,"font-weight":900,fill:cd.c,"text-anchor":"middle"},t);
+    l1.textContent = cd.lines[0];
+    const l2 = el("tspan",{x:cd.x,dy:20,"font-size":13,"font-weight":700,fill:cd.c,"text-anchor":"middle",opacity:.85},t);
+    l2.textContent = cd.lines[1];
+  });
+}
+
+/* نجوم السماء */
+(function(){
+  const g = $("stars");
+  let seed = 42;
+  const rnd = ()=>{ seed = (seed*1103515245+12345)%2147483648; return seed/2147483648; };
+  for(let i=0;i<110;i++){
+    const c = document.createElementNS(NS,"circle");
+    c.setAttribute("cx", (rnd()*800).toFixed(1));
+    c.setAttribute("cy", (rnd()*300).toFixed(1));
+    c.setAttribute("r", (0.7+rnd()*1.6).toFixed(2));
+    c.setAttribute("fill","#ffffff");
+    c.setAttribute("id","star"+i);
+    g.appendChild(c);
+  }
+})();
+
+/* ============ تدرج السماء بحسب ارتفاع الشمس ============ */
+function lerpColor(a,b,f){
+  const pa=[1,3,5].map(i=>parseInt(a.substr(i,2),16)), pb=[1,3,5].map(i=>parseInt(b.substr(i,2),16));
+  return "#"+pa.map((v,i)=>Math.round(v+(pb[i]-v)*f).toString(16).padStart(2,"0")).join("");
+}
+function skyColors(alt){
+  const stops = [
+    {a:-18, top:"#05081e", bot:"#131c3f"},
+    {a:-6,  top:"#101a44", bot:"#3a3568"},
+    {a:0,   top:"#3c4d8f", bot:"#f08a4b"},
+    {a:6,   top:"#2f6fb4", bot:"#f7c873"},
+    {a:18,  top:"#2b6cb8", bot:"#a8d8f5"},
+    {a:45,  top:"#1f63b4", bot:"#bfe3f7"},
+  ];
+  let i=0;
+  while(i<stops.length-2 && alt>stops[i+1].a) i++;
+  const s1=stops[i], s2=stops[i+1];
+  const f = Math.max(0,Math.min(1,(alt-s1.a)/(s2.a-s1.a)));
+  return {top:lerpColor(s1.top,s2.top,f), bot:lerpColor(s1.bot,s2.bot,f)};
+}
+
+/* ============ التحديث ============ */
+let staticCache = {key:""};
+function refreshStatic(now){
+  now = now || new Date();
+  const st = computeState(now);
+  const key = loc.name+"|"+loc.lat+"|"+localYMD(now,loc.tz).join("-");
+  if(staticCache.key === key) return st;
+  staticCache.key = key;
+  const t = st.today;
+  $("stSunrise").textContent = fmtT(t.sunrise);
+  $("stSunset").textContent = fmtT(t.sunset);
+  $("stNoon").textContent = fmtT(t.noon);
+  $("stDayLen").textContent = fmtDur(t.sunset-t.sunrise);
+  $("stNightLen").textContent = fmtDur(st.tom.sunrise - t.sunset);
+  const midTonight = new Date((t.sunset.getTime()+st.tom.sunrise.getTime())/2);
+  $("stMidnight").textContent = fmtT(midTonight);
+  const dsub = $("dialSub"); if(dsub) dsub.textContent = loc.name;
+  return st;
+}
+
+function tick(){
+  const now = new Date();
+  let st = refreshStatic(now);
+  // منع استخدام كاش قديم عند تبديل الوضع/المدينة
+  st = computeState(now);
+
+  /* القرص: عقارب تقليدية تعرض التوقيت الشمسي المعدّل + خرزة على الحلقة الشمسية */
+  const cx=340, cy=340, R=248;
+  let solarDh, ringIsDay, ringFrac;
+  if(modeReal){
+    solarDh = st.solarHour;              // ٦ شروقًا … ١٢ زوالًا … ٦ غروبًا … ١٢ منتصف ليل
+    ringIsDay = st.isDay; ringFrac = st.frac;
+  } else {
+    const parts = new Intl.DateTimeFormat("en-GB",{timeZone:loc.tz,hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).formatToParts(now);
+    const o={}; parts.forEach(p=>o[p.type]=p.value);
+    const localH = (+o.hour%24) + (+o.minute)/60 + (+o.second)/3600 + now.getMilliseconds()/3600000;
+    solarDh = localH;
+    ringIsDay = localH>=6 && localH<18;
+    ringFrac = ringIsDay ? (localH-6)/12 : (((localH-18)%24+24)%24)/12;
+  }
+  st._solarDh = solarDh;
+  const solarTotalSec = solarDh*3600;
+  const hourAng = (solarDh%12)*30;
+  const minuteAng = ((solarTotalSec/60)%60)*6;
+  const secondAng = (solarTotalSec%60)*6;
+  if(hourHandG) hourHandG.setAttribute("transform", `rotate(${hourAng} ${cx} ${cy})`);
+  if(minuteHandG) minuteHandG.setAttribute("transform", `rotate(${minuteAng} ${cx} ${cy})`);
+  if(secondHandG) secondHandG.setAttribute("transform", `rotate(${secondAng} ${cx} ${cy})`);
+  const mt = $("dialModeTxt"); if(mt) mt.textContent = modeReal ? "بتوقيت الشمس الحقيقي ☀" : "بتوقيت ٦–٦ الثابت";
+
+  // خرزة الشمس/القمر على الحلقة الخارجية وأثر مسارها
+  const ptAt = (angDeg,r)=>{ const a=angDeg*RAD; return {x:cx+r*Math.sin(a), y:cy-r*Math.cos(a)}; };
+  const startAng = ringIsDay ? -90 : 90;
+  const curAng = startAng + ringFrac*180;
+  const bp = ptAt(curAng, R);
+  if(beadCircle){
+    beadCircle.setAttribute("cx",bp.x); beadCircle.setAttribute("cy",bp.y);
+    beadCircle.setAttribute("fill", ringIsDay ? "#ffd84d" : "#dfe6fa");
+    beadCircle.setAttribute("stroke", ringIsDay ? "#b26a00" : "#46548f");
+    beadHalo.setAttribute("cx",bp.x); beadHalo.setAttribute("cy",bp.y);
+    beadHalo.setAttribute("fill", ringIsDay ? "#ffd84d" : "#9fb0e8");
+    beadIcon.setAttribute("x",bp.x); beadIcon.setAttribute("y",bp.y+7);
+    beadIcon.setAttribute("fill", ringIsDay ? "#7a4b00" : "#2c3a6e");
+    beadIcon.textContent = ringIsDay ? "☀" : "☾";
+  }
+  if(trailPath){
+    if(ringFrac > 0.002){
+      const s = ptAt(startAng,R);
+      trailPath.setAttribute("d", `M ${s.x.toFixed(1)} ${s.y.toFixed(1)} A ${R} ${R} 0 0 1 ${bp.x.toFixed(1)} ${bp.y.toFixed(1)}`);
+      trailPath.setAttribute("stroke", ringIsDay ? "#fff3c4" : "#c4d0f2");
+    } else trailPath.setAttribute("d","");
+  }
+
+  /* الأرقام */
+  $("digitalNow").textContent = fmtClock(now);
+  const sh = st._solarDh !== undefined ? st._solarDh : st.solarHour;
+  const hh = Math.floor(sh), mm = Math.floor((sh-hh)*60), ss = Math.floor(((sh-hh)*60-mm)*60);
+  const label12 = hh===0?12:(hh>12?hh-12:hh);
+  const period = hh>=6&&hh<12 ? "صباحًا" : hh>=12&&hh<18 ? "بعد الظهر" : hh>=18 ? "مساءً" : "ليلًا";
+  const special = st.isDay
+    ? (sh<12 ? " (من الشروق إلى الزوال)" : " (من الزوال إلى الغروب)")
+    : (hh>=18||hh===0 ? " (من الغروب إلى منتصف الليل)" : " (من منتصف الليل إلى الشروق)");
+  $("solarNow").textContent = modeReal
+    ? `بتوقيت الشمس الآن: ${label12}:${String(mm).padStart(2,"0")}:${String(ss).padStart(2,"0")} ${period}${special}`
+    : `الوضع الثابت: ${label12}:${String(mm).padStart(2,"0")}:${String(ss).padStart(2,"0")} ${period}`;
+  $("phaseNow").textContent = st.isDay
+    ? `☀️ النهار الآن — تقدّم اليوم: ${Math.round(st.frac*100)}٪`
+    : `🌙 الليل الآن — تقدّم الليل: ${Math.round(st.frac*100)}٪`;
+  $("progBar").style.width = (st.frac*100).toFixed(1)+"%";
+  $("progBar").style.background = st.isDay ? "linear-gradient(90deg,#ff8f3c,#f5b942)" : "linear-gradient(90deg,#2c3a6e,#5a6db3)";
+  $("progStart").textContent = st.isDay ? "الشروق · ٦" : "الغروب · ٦";
+  $("progMid").textContent = st.isDay ? "الزوال · ١٢" : "منتصف الليل · ١٢";
+  $("progEnd").textContent = st.isDay ? "الغروب · ٦" : "الشروق · ٦";
+
+  /* موضع الشمس والقمر فلكيًا */
+  const pos = sunPosition(now, loc.lat, loc.lng);
+  $("stAlt").textContent = pos.altitude.toFixed(1)+"°";
+  $("stAz").textContent = azimuthName(pos.azimuth) + " (" + Math.round(pos.azimuth) + "°)";
+  const mp = moonPhase(now);
+  $("stMoon").textContent = mp.name;
+  $("stMoonSub").textContent = "إضاءة " + Math.round(mp.illum*100) + "٪";
+
+  /* الحدث القادم */
+  const events = [
+    {t:st.today.sunrise, n:"🌅 شروق الشمس — تصبح الساعة ٦ صباحًا"},
+    {t:st.today.noon, n:"☀️ الزوال — تصبح الساعة ١٢ ظهرًا"},
+    {t:st.today.sunset, n:"🌇 غروب الشمس — تصبح الساعة ٦ مساءً"},
+    {t:st.solarMidnight, n:"🌙 منتصف الليل — تصبح الساعة ١٢ ليلًا"},
+    {t:st.tom.sunrise, n:"🌅 شروق الغد — تصبح الساعة ٦ صباحًا"},
+    {t:st.tom.noon, n:"☀️ زوال الغد — تصبح الساعة ١٢ ظهرًا"},
+  ].filter(e=>e.t && e.t > now).sort((a,b)=>a.t-b.t);
+  if(events.length){
+    $("nextName").textContent = events[0].n + " · " + fmtT(events[0].t);
+    $("nextCount").textContent = fmtCountdown(events[0].t - now);
+  }
+
+  /* مشهد السماء */
+  const sc = skyColors(pos.altitude);
+  $("skyTop").setAttribute("stop-color", sc.top);
+  $("skyBot").setAttribute("stop-color", sc.bot);
+  const nightF = Math.max(0, Math.min(1, (2 - pos.altitude)/14));
+  document.querySelectorAll("#stars circle").forEach((c,i)=>c.setAttribute("opacity", (nightF*(0.35+0.65*((i*37)%10)/10)).toFixed(2)));
+
+  const CX=400, CY=330, RX=340, RY=255;
+  function arcPos(f, above){
+    const th = Math.PI*(1-f);
+    return {x: CX + RX*Math.cos(th), y: CY + (above? -RY*Math.sin(th) : RY*0.62*Math.sin(th))};
+  }
+  const sunDayF = st.isDay ? st.frac : null;
+  if(st.isDay){
+    const p = arcPos(st.frac, true);
+    $("sunBody").setAttribute("cx",p.x); $("sunBody").setAttribute("cy",p.y);
+    $("sunHalo").setAttribute("cx",p.x); $("sunHalo").setAttribute("cy",p.y);
+    $("sunBody").setAttribute("opacity",1); $("sunHalo").setAttribute("opacity",1);
+    const dl = $("sunLabel"); dl.setAttribute("x",p.x); dl.setAttribute("y",p.y-52);
+    dl.textContent = "الشمس الآن";
+    // القمر تحت الأفق
+    const mp2 = arcPos(st.frac, false);
+    $("moonHalo").setAttribute("opacity",0);
+    $("moonBody").setAttribute("cx",mp2.x); $("moonBody").setAttribute("cy",mp2.y);
+    $("moonBody").setAttribute("opacity",.25);
+    $("moonG").setAttribute("opacity",.3);
+    $("moonLabel").textContent = "";
+  } else {
+    const ms = arcPos(st.frac, true);
+    $("moonBody").setAttribute("cx",ms.x); $("moonBody").setAttribute("cy",ms.y);
+    $("moonHalo").setAttribute("cx",ms.x); $("moonHalo").setAttribute("cy",ms.y);
+    $("moonHalo").setAttribute("opacity", .8*nightF+.1);
+    $("moonG").setAttribute("opacity",1);
+    $("moonBody").setAttribute("opacity",1);
+    const ml = $("moonLabel"); ml.setAttribute("x",ms.x); ml.setAttribute("y",ms.y-44);
+    ml.textContent = "القمر الآن";
+    const sh2 =$("moonShadow");
+    sh2.setAttribute("cx", ms.x + ((-1+mp.illum*2)*10));
+    sh2.setAttribute("cy", ms.y - 3);
+    sh2.setAttribute("opacity", mp.illum>0.85?0:0.55);
+    // الشمس تحت الأفق
+    const sp = arcPos(st.frac, false);
+    $("sunBody").setAttribute("cx",sp.x); $("sunBody").setAttribute("cy",sp.y);
+    $("sunHalo").setAttribute("cx",sp.x); $("sunHalo").setAttribute("cy",sp.y);
+    $("sunBody").setAttribute("opacity",.18); $("sunHalo").setAttribute("opacity",.12);
+    $("sunLabel").textContent = "";
+  }
+}
+
+$("modeReal").addEventListener("click", ()=>{
+  modeReal = true;
+  $("modeReal").classList.add("active"); $("modeIdeal").classList.remove("active");
+  tick();
+});
+$("modeIdeal").addEventListener("click", ()=>{
+  modeReal = false;
+  $("modeIdeal").classList.add("active"); $("modeReal").classList.remove("active");
+  tick();
+});
+
+$("skyCity").textContent = loc.name;
+$("locNote").textContent = "📍 الموقع الحالي للساعة: " + loc.name + " — غيّره من القائمة أو حدّد موقعك تلقائيًا.";
+buildDial();
+tick();
+setInterval(tick, 500);
+</script>
+<script>window.__CF$cv$params={r:'a6b6485caba0aad1',t:'MTc5NzUxNDIyOQ==',u:'01a28432775b7585ba9031aa351920eb',ut:'Ckf5Bbc6Pqm67sIBtGcs4EAwk3M6_isUAYk54fLczEZD0Uae_pV01wv8H5_IItXdCR8lqHF_DJQ8sBD46-wCpI900pqXJEB6nFFmeXAcydQL37EqQiPm7-ErgnyIInxwhc9NT9SxoTdBIkZk5BxRgVxWrMgDuXU6FctRYiloits1aFC-LGO3M2wHSDbedz2Etg',i:60};(function(){if(!document.body)return;var l=window.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/precursor/main.js?ray=a6b6485caba0aad1',s=document.createElement('script');s.src=o?new URL(u,o).href:u;document.head.appendChild(s);})();</script></body>
+</html>
